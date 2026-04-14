@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { supabase }     from './lib/supabase.js'
 import { useSupabase }   from './hooks/useSupabase.js'
 import { useIcalSync }   from './hooks/useIcalSync.js'
 import Sidebar           from './components/Sidebar.jsx'
@@ -9,11 +10,26 @@ import PropertiesView    from './components/PropertiesView.jsx'
 import StaffView         from './components/StaffView.jsx'
 import ReportsView       from './components/ReportsView.jsx'
 import SettingsView      from './components/SettingsView.jsx'
+import LoginView         from './components/LoginView.jsx'
 
 export default function App() {
+  const [session,   setSession]   = useState(null)
   const [module,    setModule]    = useState('ops')
   const [collapsed, setCollapsed] = useState(false)
   const [search,    setSearch]    = useState('')
+
+  // 1. Escuchar sesión de Supabase
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session)
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
 
   const {
     properties,
@@ -32,13 +48,23 @@ export default function App() {
     syncedProperty,
   })
 
-  // Auto-sync all iCal feeds once on load
+  // Auto-sync all iCal feeds once on load (solo si hay sesión)
   useEffect(() => {
-    if (!loading && properties.some(p => p.ical1 || p.ical2 || p.ical3)) {
+    if (session && !loading && properties.some(p => p.ical1 || p.ical2 || p.ical3)) {
       syncAll()
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading])
+  }, [loading, session])
+
+  async function handleLogout() {
+    await supabase.auth.signOut()
+    setSession(null)
+  }
+
+  // Si no hay sesión, mostrar Login
+  if (!session) {
+    return <LoginView />
+  }
 
   if (loading || error) return <LoadingScreen error={error} />
 
@@ -73,7 +99,7 @@ export default function App() {
         )}
         {module === 'cleaners' && <StaffView       cleaners={cleaners} onAdd={addCleaner} onEdit={editCleaner} onDelete={removeCleaner} ops={ops} properties={properties} search={search} />}
         {module === 'reports'  && <ReportsView     ops={ops} cleaners={cleaners} properties={properties} />}
-        {module === 'settings' && <SettingsView    onReset={() => window.location.reload()} />}
+        {module === 'settings' && <SettingsView    onLogout={handleLogout} onReset={() => window.location.reload()} />}
       </div>
     </div>
   )

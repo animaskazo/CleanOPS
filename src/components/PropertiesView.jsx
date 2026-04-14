@@ -284,13 +284,7 @@ export default function PropertiesView({ ops, properties, onAdd, onEdit, onDelet
         </button>
       </PageHeader>
 
-      <div className="mx-6 mt-4 p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2">
-        <AlertTriangle size={14} className="text-amber-600 flex-shrink-0 mt-0.5"/>
-        <div>
-          <p className="text-xs font-medium text-amber-800">Para sincronizar iCal necesitas el proxy corriendo</p>
-          <code className="text-xs text-amber-700 mt-0.5 block">node server/proxy.js</code>
-        </div>
-      </div>
+
 
       {lastSync&&(
         <div className="mx-6 mt-2 flex items-center gap-1.5 text-xs text-emerald-600">

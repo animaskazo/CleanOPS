@@ -5,7 +5,6 @@ const NAV = [
   { id: 'calendar', label: 'Calendario',  icon: Calendar  },
   { id: 'props',    label: 'Propiedades', icon: Building2 },
   { id: 'cleaners', label: 'Personal',    icon: Users     },
-  { id: 'reports',  label: 'Reportes',    icon: BarChart3 },
   { id: 'settings', label: 'Ajustes',     icon: Settings  },
 ]
 
